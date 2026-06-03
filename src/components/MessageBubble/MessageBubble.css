@@ -1,0 +1,195 @@
+/* ================================================================
+   MessageBubble — complete rewrite for correct alignment
+   ================================================================ */
+
+/* ── Row wrapper ─────────────────────────────────────────────── */
+.message-bubble-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 2px 0;
+  width: 100%;
+  /* Received messages: left-aligned */
+  justify-content: flex-start;
+}
+
+/* Sent messages: right-aligned — reverse the row */
+.message-bubble-wrapper.mine {
+  flex-direction: row-reverse;
+  justify-content: flex-start; /* still flex-start in reversed direction */
+}
+
+/* ── Avatar ───────────────────────────────────────────────────── */
+.bubble-avatar {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;          /* prevent shrinking */
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d2f4a, #3d3f60);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  overflow: hidden;
+  align-self: flex-end;
+}
+
+.bubble-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Hidden avatar: use visibility so layout space is preserved for received
+   bubbles (keeps column aligned), but for sent we truly remove it */
+.bubble-avatar.hidden {
+  visibility: hidden;
+}
+
+/* For sent messages, collapse the hidden avatar entirely */
+.message-bubble-wrapper.mine .bubble-avatar.hidden {
+  display: none;
+}
+
+/* ── Content column ───────────────────────────────────────────── */
+.bubble-content {
+  display: flex;
+  flex-direction: column;
+  max-width: min(65%, 420px);
+  min-width: 0;
+  /* Received: content items align to the left */
+  align-items: flex-start;
+}
+
+.message-bubble-wrapper.mine .bubble-content {
+  /* Sent: content items align to the right */
+  align-items: flex-end;
+}
+
+/* ── Sender name (group chats, received only) ─────────────────── */
+.bubble-sender {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 3px;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
+/* ── Bubble body ─────────────────────────────────────────────── */
+.bubble {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  /* Received tail: bottom-left corner flat */
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 14px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 14px;
+  position: relative;
+  min-width: 48px;            /* prevents tiny 1-char bubbles from collapsing */
+  animation: bubbleIn 0.15s ease;
+}
+
+/* Sent bubble: purple gradient, tail on bottom-right */
+.message-bubble-wrapper.mine .bubble {
+  background: linear-gradient(135deg, #6c63ff 0%, #7c73ff 100%);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: scale(0.95) translateY(6px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);   }
+}
+
+/* ── Image messages ───────────────────────────────────────────── */
+.bubble-image {
+  display: block;
+  max-width: 280px;
+  max-height: 220px;
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bubble-image:hover {
+  opacity: 0.88;
+  transform: scale(1.01);
+}
+
+/* Image bubble has no background/padding of its own */
+.bubble-image-wrap {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  min-width: unset;
+}
+
+/* ── Meta row: time + receipt ticks ─────────────────────────────
+   For RECEIVED messages: time on left
+   For SENT messages:     ticks then time, on the right
+   We achieve the correct visual by reversing the flex direction
+   for sent messages.
+──────────────────────────────────────────────────────────────── */
+.bubble-meta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 0 2px;
+  /* Received: left-aligned, time first */
+  flex-direction: row;
+}
+
+.message-bubble-wrapper.mine .bubble-meta {
+  /* Sent: right-aligned, ticks AFTER time visually (ticks on far right) */
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.bubble-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+/* Sent time is lighter since bubble is dark */
+.message-bubble-wrapper.mine .bubble-time {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Receipt tick marks ───────────────────────────────────────── */
+.bubble-receipt {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -2px;       /* tighten the double-tick spacing */
+  flex-shrink: 0;
+}
+
+/* Single tick — sent */
+.receipt-sent {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Double tick — delivered */
+.receipt-delivered {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Double tick — read (blue/accent) */
+.receipt-read {
+  color: #93c5fd;             /* light blue — visible on purple bubble */
+}
